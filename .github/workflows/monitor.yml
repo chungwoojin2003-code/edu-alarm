@@ -1,9 +1,10 @@
-name: 교육·인턴 및 성균관대 공지 감시
+name: 반도체·배터리·플랜트 교육 공고 감시
 
 on:
   schedule:
-    # 08:00 KST (23:00 UTC the previous day).
+    # 매일 08:00, 18:00 (한국시간)
     - cron: "0 23 * * *"
+    - cron: "0 9 * * *"
   workflow_dispatch:
     inputs:
       send_test:
@@ -79,7 +80,7 @@ jobs:
             exit 0
           fi
           gh issue create \
-            --title "교육·인턴 및 성균관대 새 공지 알림 ($(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M'))" \
+            --title "반도체·배터리·플랜트 교육 새 공고 ($(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M'))" \
             --body-file alert.md \
             --assignee "${{ github.repository_owner }}"
 
@@ -89,7 +90,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh issue create \
-            --title "[자동화 테스트] 교육·인턴 모집 알림" \
+            --title "[자동화 테스트] 반도체·배터리·플랜트 교육 알림" \
             --body "GitHub Actions 봇이 발송한 이메일 수신 테스트입니다. 새 공고가 발견된 것은 아닙니다." \
             --assignee "${{ github.repository_owner }}"
 

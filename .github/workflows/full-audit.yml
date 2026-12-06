@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [training, school]
+        group: [training]
     runs-on: macos-15
     timeout-minutes: 25
     env:

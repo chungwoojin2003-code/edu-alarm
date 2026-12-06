@@ -9,34 +9,29 @@ import { fetchPublicHtml } from "./public-html.mjs";
 const STATE_PATH = new URL("./state.json", import.meta.url);
 const ALERT_PATH = new URL("./alert.md", import.meta.url);
 
+const linkareerSearch = q => `https://linkareer.com/search?q=${encodeURIComponent(q)}`;
+
+// 반도체·배터리·플랜트 교육 공고만 감시합니다.
 const sites = [
+  // ---------- 반도체 ----------
   {
     id: "kanc_education",
-    name: "한국나노기술원 교육 공지사항",
+    name: "[반도체] 한국나노기술원 교육 공지사항",
     url: "https://css.kanc.re.kr/cgnb02/snb05.do?page=1&hcid=1995",
     selectors: ['tbody a[href*="snb05.do?mode=view"][href*="&cid="][href*="&hcid=1995"]'],
     accept: /./,
     reject: /^$/,
     newOnly: true
   },
-  { id: "aict_gspec", name: "차세대융합기술연구원 G-SPEC 공지", url: aictUrl, newOnly: true },
-  { id: "superookie_intern", name: "슈퍼루키 국내 단기 인턴 (선택 직무·재학생)", url: superUrl.href, newOnly: true },
-  { id: "ssgsag_intern", name: "슥삭 체험형 인턴 (개발·엔지니어링·제조/생산·재학생)", url: ssgUrl, newOnly: true },
   {
     id: "work24_kdt70",
-    name: "고용24 반도체 KDT (달력 70일 이하)",
+    name: "[반도체] 고용24 반도체 KDT (달력 70일 이하)",
     url: "https://m.work24.go.kr/hr/a/a/1100/trnnCrsInf2.do?keyword=%EB%B0%98%EB%8F%84%EC%B2%B4",
     newOnly: true
   },
   {
-    id: "linkareer_intern",
-    name: "링커리어 국내 단기 인턴 (재학생 지원 가능)",
-    url: "https://linkareer.com/list/intern?orderBy_direction=DESC&orderBy_field=RECENT&page=1",
-    newOnly: true
-  },
-  {
     id: "semi",
-    name: "SEMI Korea 교육 프로그램",
+    name: "[반도체] SEMI Korea 교육 프로그램",
     url: "https://semikrprogram.com/",
     selectors: [".pr_big_title"],
     accept: /./,
@@ -44,16 +39,8 @@ const sites = [
     newOnly: true
   },
   {
-    id: "work24_winter",
-    enabled: false,
-    disabledReason: "GitHub 서버에서 지속적인 연결 시간 초과. 사용자 동의로 감시 제외.",
-    name: "고용24 청년 일경험 (참여 시작 2026-12-01~2027-02-28)",
-    url: "https://yw.work24.go.kr/d/a/selectWkexPrgmList.do?operBe=1&operBgde=2026-12-01&operEnde=2027-02-28&recordCountPerPage=48&listCnt=48&currentPageNo=1",
-    newOnly: true
-  },
-  {
     id: "boottent",
-    name: "부트텐트 반도체·디스플레이",
+    name: "[반도체] 부트텐트 반도체·디스플레이",
     url: "https://boottent.com/camps?industries=003&tagCodes=300",
     selectors: ["#default-bootcamp-list tr:has(> th a[href*='/camps/'])"],
     accept: /./,
@@ -61,7 +48,7 @@ const sites = [
   },
   {
     id: "ksia",
-    name: "KSIA 예비취업자 교육",
+    name: "[반도체] KSIA 예비취업자 교육",
     url: "https://infra.ksia.or.kr/user/Wo/WoUser0101.do?SCH_PRM_GB=002&CURRENT_MENU_CODE=MENU0046&TOP_MENU_CODE=MENU0040",
     selectors: ["a"],
     accept: /모집기간|교육기간|반도체|소자|공정|패키징|실습|부트캠프/,
@@ -69,39 +56,16 @@ const sites = [
   },
   {
     id: "snu_isrc",
-    name: "서울대 ISRC 교육",
+    name: "[반도체] 서울대 ISRC 교육",
     url: "https://isrc.snu.ac.kr/edu/school/event/list?",
     selectors: [".event_list_rg > ul > li", ".event_list_rg li", "a"],
     accept: /접수기간|모집안내|교육기간|인턴십/,
     reject: /개인정보|로그인|회원가입/
   },
-  {
-    id: "hace",
-    name: "H-ACE 교육",
-    url: "https://stormy-swoop-e2e.notion.site/2026-H-ACE-318e4f105f3580329e9eecd2a1237486",
-    selectors: ["a"],
-    accept: /접수중|예정|모집|교육|과정|이벤트/,
-    reject: /종료|마감 과정|찾아오시는 길|FAQ|자주 묻는 질문/
-  },
-  {
-    id: "suwon",
-    name: "수원시 직업교육훈련",
-    url: "https://www.suwon.go.kr:22871/M000149/S001/fw/bbs/board/00007/list.do",
-    selectors: ["a[href*='view.do']"],
-    accept: /./,
-    reject: /개인정보|이용약관/
-  },
-  {
-    id: "ekcdi",
-    name: "한국커리어개발원 온라인 과정",
-    url: "https://www.ekcdi.co.kr/html/trainning/trainning_online.php",
-    selectors: ["a"],
-    accept: /과정|교육|강의|실습/,
-    reject: /공지사항|수강안내|대학\/기업교육|교육신청|취업준비전략/
-  },
+  // ---------- 배터리 ----------
   {
     id: "postech",
-    name: "POSTECH 환동해 글로컬 연합 아카데미",
+    name: "[배터리] POSTECH 환동해 글로컬 연합 아카데미 (이차전지)",
     url: "https://popens.postech.ac.kr/contents/03_apply/sub01.html",
     selectors: ["h2", "a"],
     accept: /20\d{2}년.*(교육|과정)|취업준비형|반도체|이차전지|바이오제약/,
@@ -109,48 +73,53 @@ const sites = [
     reject: /교육신청$|교육과정$/
   },
   {
-    id: "ust",
-    name: "UST 연구인턴십",
-    url: "https://intern.ust.ac.kr/home",
-    selectors: ["a", "h2"],
-    accept: /인턴십|인턴 모집/,
-    reject: /연구인턴십$/
+    // 한국배터리아카데미 홈페이지는 해외 서버(GitHub)에서 접속이 막혀 링커리어 게시글로 대신 감시합니다.
+    id: "lk_battery_academy",
+    name: "[배터리] 링커리어 '배터리아카데미' 교육 공고",
+    url: linkareerSearch("배터리아카데미"),
+    selectors: ["a[href*='/activity/']"],
+    accept: /교육|아카데미|캠프|과정|실습|교육생/,
+    acceptTitle: /배터리|이차전지/,
+    reject: /채용|인턴|경력직|신입사원|합격후기/,
+    linkareerSearch: true,
+    allowEmpty: true,
+    newOnly: true
   },
   {
-    id: "skku_eee_notice",
-    group: "school",
-    name: "성균관대 전자전기공학부 학부공지",
-    url: "https://eee.skku.edu/eee/notice.do",
-    selectors: ["a[href*='mode=view']"],
+    id: "lk_battery",
+    name: "[배터리] 링커리어 '이차전지' 교육 공고",
+    url: linkareerSearch("이차전지"),
+    selectors: ["a[href*='/activity/']"],
+    accept: /교육|아카데미|캠프|과정|실습|교육생/,
+    acceptTitle: /배터리|이차전지/,
+    reject: /채용|인턴|경력직|신입사원|합격후기/,
+    linkareerSearch: true,
+    allowEmpty: true,
+    newOnly: true
+  },
+  // ---------- 플랜트 ----------
+  {
+    id: "kopia_unemployed",
+    name: "[플랜트] 한국플랜트산업협회 플랜트교육본부 (미취업자 공지)",
+    url: "https://edu.kopia.or.kr/community/notice.php?ptype=list&code=notice&category=135&code_page=community&pos=",
+    selectors: ['a[href*="notice.php?ptype=view"]'],
     accept: /./,
-    reject: /개인정보|이메일무단|네티즌윤리/
+    reject: /채용추천서|수료생취업|에브리타임|이벤트|객실|호텔/,
+    cardText: true,
+    newOnly: true
   },
   {
-    id: "skku_eee_total",
-    group: "school",
-    name: "성균관대 전자전기공학부 통합공지",
-    url: "https://eee.skku.edu/eee/notice_total.do",
-    selectors: ["a[href*='mode=view']"],
-    accept: /./,
-    reject: /개인정보|이메일무단|네티즌윤리/
-  },
-  {
-    id: "skku_ice_notice",
-    group: "school",
-    name: "성균관대 정보통신대학 학부공지",
-    url: "https://ice.skku.edu/ice/notice.do",
-    selectors: ["a[href*='mode=view']"],
-    accept: /./,
-    reject: /개인정보|이메일무단|네티즌윤리/
-  },
-  {
-    id: "skku_ase_notice",
-    group: "school",
-    name: "성균관대 차세대반도체공학연계전공 공지",
-    url: "https://ase.skku.edu/ase/notice.do",
-    selectors: ["a[href*='mode=view']"],
-    accept: /./,
-    reject: /개인정보|이메일무단|네티즌윤리/
+    // 건설산업교육원 플랜트(화공·환경) 과정 등 링커리어에 올라오는 플랜트 교육 공고
+    id: "lk_plant",
+    name: "[플랜트] 링커리어 '플랜트교육' 공고",
+    url: linkareerSearch("플랜트교육"),
+    selectors: ["a[href*='/activity/']"],
+    accept: /교육|아카데미|과정|실습|교육생|학기/,
+    acceptTitle: /플랜트/,
+    reject: /채용|인턴|경력직|신입사원|합격후기/,
+    linkareerSearch: true,
+    allowEmpty: true,
+    newOnly: true
   }
 ];
 
@@ -211,9 +180,9 @@ async function collect(page, site, oldSite) {
   if (site.id === "linkareer_intern") return collectLinkareer(page, site, oldSite);
   if (["superookie_intern", "ssgsag_intern"].includes(site.id)) return collectInternSource(page, site, oldSite);
   if (site.id === "work24_winter") return collectWork24(page, site);
-  if (site.group === "school" || ["kanc_education", "ksia", "semi", "suwon", "ekcdi", "postech"].includes(site.id)) {
+  if (site.group === "school" || ["kanc_education", "ksia", "semi", "postech", "kopia_unemployed"].includes(site.id)) {
     let html;
-    if (site.group === "school" || ["ksia", "kanc_education"].includes(site.id)) {
+    if (site.group === "school" || ["ksia", "kanc_education", "kopia_unemployed"].includes(site.id)) {
       html = await fetchPublicHtml(page, site.url);
     } else {
       const response = await page.request.get(site.url, { timeout: 45000 });
@@ -229,9 +198,14 @@ async function collect(page, site, oldSite) {
   if (site.id === "boottent") {
     await page.locator(site.selectors[0]).first().waitFor({ state: "attached", timeout: 30000 });
   }
-  await page.waitForTimeout(site.id === "hace" ? 7000 : 2500);
+  if (site.linkareerSearch) {
+    // 검색 결과는 브라우저에서 늦게 그려지므로 결과 영역이 뜰 때까지 기다립니다.
+    await page.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => {});
+    await page.getByText("검색 결과").first().waitFor({ timeout: 20000 }).catch(() => {});
+  }
+  await page.waitForTimeout(site.linkareerSearch ? 5000 : 2500);
 
-  const raw = await page.evaluate(({ selectors }) => {
+  const raw = await page.evaluate(({ selectors, cardOnly }) => {
     const nodes = [...new Set(selectors.flatMap(selector => [...document.querySelectorAll(selector)]))];
     const normalize = value => String(value ?? "").replace(/\s+/g, " ").trim();
     const nearestUsefulText = element => {
@@ -245,15 +219,25 @@ async function collect(page, site, oldSite) {
       }
       return best;
     };
+    // 한 공고 카드만 감싸는 가장 바깥 요소의 글자 (옆 카드 글자가 섞이지 않게)
+    const ownCardText = element => {
+      let current = element;
+      let best = normalize(element.innerText || element.textContent);
+      while (current?.parentElement && current.parentElement.querySelectorAll(selectors.join(",")).length <= 1) {
+        current = current.parentElement;
+        best = normalize(current.innerText || current.textContent);
+      }
+      return best.slice(0, 900);
+    };
     return nodes.map(element => {
       const imageAlt = [...element.querySelectorAll?.("img[alt]") ?? []].map(img => img.alt).join(" ");
       const ownAlt = element instanceof HTMLImageElement ? element.alt : "";
       const nestedHeading = element.querySelector?.("h2")?.innerText || "";
       const title = normalize(nestedHeading || element.innerText || element.getAttribute?.("aria-label") || element.getAttribute?.("title") || ownAlt || imageAlt);
       const href = element.href || element.closest?.("a")?.href || element.querySelector?.("a[href*='/camps/']")?.href || "";
-      return { title, href, context: nearestUsefulText(element) };
+      return { title, href, context: cardOnly ? ownCardText(element) : nearestUsefulText(element) };
     });
-  }, { selectors: site.selectors });
+  }, { selectors: site.selectors, cardOnly: Boolean(site.linkareerSearch || site.cardText) });
 
   const items = new Map();
   for (const candidate of raw) {
@@ -287,7 +271,7 @@ async function collect(page, site, oldSite) {
     if (!existing || item.context.length > existing.context.length) items.set(key, item);
   }
 
-  if (!items.size) throw new Error("감시할 모집·교육 항목을 찾지 못했습니다.");
+  if (!items.size && !site.allowEmpty) throw new Error("감시할 모집·교육 항목을 찾지 못했습니다.");
   return [...items.values()].slice(0, 100);
 }
 
@@ -410,8 +394,8 @@ async function main() {
   }
 
   if (process.env.DRY_RUN !== "true") await fs.writeFile(STATE_PATH, `${JSON.stringify(next, null, 2)}\n`, "utf8");
-  const headings = { all: "# 교육·인턴 모집 및 성균관대 공지 알림", school: "# 학교 공지사항 새 글 알림" };
-  const lines = [headings[siteGroup] || "# 교육·인턴 모집 변경 알림", ""];
+  const headings = { all: "# 반도체·배터리·플랜트 교육 새 공고 알림", school: "# 학교 공지사항 새 글 알림" };
+  const lines = [headings[siteGroup] || "# 반도체·배터리·플랜트 교육 새 공고 알림", ""];
   for (const alert of alerts) {
     lines.push(`## ${alert.site.name}`, "");
     for (const { type, item } of alert.changes) {

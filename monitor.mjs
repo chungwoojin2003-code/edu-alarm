@@ -60,7 +60,9 @@ const sites = [
     url: "https://isrc.snu.ac.kr/edu/school/event/list?",
     selectors: [".event_list_rg > ul > li", ".event_list_rg li", "a"],
     accept: /접수기간|모집안내|교육기간|인턴십/,
-    reject: /개인정보|로그인|회원가입/
+    reject: /개인정보|로그인|회원가입/,
+    // 접수·교육이 모두 끝난 교육만 있을 때는 빈 목록이 정상입니다.
+    allowEmpty: true
   },
   // ---------- 배터리 ----------
   {
@@ -239,6 +241,7 @@ async function collect(page, site, oldSite) {
     });
   }, { selectors: site.selectors, cardOnly: Boolean(site.linkareerSearch || site.cardText) });
 
+  if (site.linkareerSearch) console.log(`${site.id}: 검색 결과 카드 ${raw.length}개 읽음`);
   const items = new Map();
   for (const candidate of raw) {
     const title = clean(candidate.title);

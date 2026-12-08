@@ -23,7 +23,8 @@ concurrency:
 
 jobs:
   monitor:
-    runs-on: macos-15
+    # macOS 서버는 대기열이 길어 실행이 시작되지 못하는 일이 있어 Ubuntu 서버를 씁니다.
+    runs-on: ubuntu-latest
     env:
       SITE_GROUP: all
     defaults:
@@ -49,15 +50,6 @@ jobs:
           node intern-sources.test.mjs
           node aict.test.mjs
           node work24-kdt.test.mjs
-
-      - name: 무료 한국어 OCR 준비
-        run: |
-          command -v tesseract >/dev/null || brew install tesseract
-          mkdir -p "$RUNNER_TEMP/linkareer-tessdata"
-          for lang in kor eng; do
-            curl --fail --location --retry 3 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/$lang.traineddata" -o "$RUNNER_TEMP/linkareer-tessdata/$lang.traineddata"
-          done
-          echo "LINKAREER_TESSDATA=$RUNNER_TEMP/linkareer-tessdata" >> "$GITHUB_ENV"
 
       - name: 사이트 확인
         id: monitor
